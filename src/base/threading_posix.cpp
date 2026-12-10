@@ -71,7 +71,7 @@ static_assert(REX_PLATFORM_LINUX || REX_PLATFORM_MAC, "This file is POSIX-only")
 #if REX_PLATFORM_ANDROID
 #include <dlfcn.h>
 
-#include <rex/main_android.h>
+#include <android/api-level.h>
 #endif
 
 #if REX_PLATFORM_MAC
@@ -124,7 +124,7 @@ static void* g_android_libc;
 static int (*g_android_pthread_getname_np)(pthread_t pthread, char* buf, size_t n);
 
 void AndroidInitialize() {
-  if (rex::GetAndroidAPILevel() >= 26) {
+  if (android_get_device_api_level() >= 26) {
     g_android_libc = dlopen("libc.so", RTLD_NOW);
     REX_ASSERT(g_android_libc != nullptr);
     if (g_android_libc) {

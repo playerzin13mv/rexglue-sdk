@@ -357,7 +357,11 @@ std::string_view DescribeCode(u64 address, std::span<char> out) {
 
 void LogBacktrace() {
   void* frames[kBacktraceFrames] = {};
+#if defined(__ANDROID__)
+  const int count = 0;  // bionic has no backtrace() before API 33
+#else
   const int count = backtrace(frames, kBacktraceFrames);
+#endif
   for (int i = 0; i < count; ++i) {
     WriteBacktraceFrame(static_cast<u32>(i), reinterpret_cast<u64>(frames[i]));
   }
@@ -365,7 +369,11 @@ void LogBacktrace() {
 
 [[nodiscard]] Result<void> InstallPlatform() {
   void* primed = nullptr;
+#if defined(__ANDROID__)
+  (void)primed;
+#else
   backtrace(&primed, 1);
+#endif
   for (size_t i = 0; i < kReporterSignals.size(); ++i) {
     struct sigaction current{};
     if (sigaction(kReporterSignals[i], nullptr, &current) != 0) {

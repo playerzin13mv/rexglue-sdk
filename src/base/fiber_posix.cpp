@@ -15,6 +15,19 @@
 #include <cassert>
 #include <memory>
 
+#if defined(__ANDROID__)
+#include <ucontext.h>
+// bionic has the ucontext_t type but not getcontext/makecontext/swapcontext.
+// Fibers are unsupported on Android for now: Create/ConvertCurrentThread return nullptr.
+static int getcontext(ucontext_t*) {
+  return -1;
+}
+static void makecontext(ucontext_t*, void (*)(), int, ...) {}
+static int swapcontext(ucontext_t*, const ucontext_t*) {
+  return -1;
+}
+#endif
+
 namespace rex::platform {
 
 namespace {

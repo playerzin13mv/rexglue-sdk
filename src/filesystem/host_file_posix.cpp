@@ -10,6 +10,9 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#if defined(__ANDROID__)
+#include <sys/syscall.h>
+#endif
 
 #include <rex/chrono.h>
 #include <rex/platform.h>
@@ -52,6 +55,17 @@ bool NoNativeExclusiveMove(int error) {
 int MoveReplace(const std::filesystem::path& from, const std::filesystem::path& to) {
   return rename(from.c_str(), to.c_str()) == 0 ? 0 : errno;
 }
+
+#if defined(__ANDROID__)
+#ifndef RENAME_NOREPLACE
+#define RENAME_NOREPLACE (1 << 0)
+#endif
+// bionic has no renameat2 wrapper.
+int renameat2(int old_dir, const char* old_path, int new_dir, const char* new_path,
+              unsigned int flags) {
+  return static_cast<int>(syscall(__NR_renameat2, old_dir, old_path, new_dir, new_path, flags));
+}
+#endif
 
 int MoveNoReplace(const std::filesystem::path& from, const std::filesystem::path& to) {
 #if defined(__linux__)
